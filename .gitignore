@@ -1,0 +1,35 @@
+# Environment files & secrets (never commit real credentials)
+.env
+.env.*
+!.env.example
+
+# Legacy local backup containing hardcoded credentials (kept locally only)
+backend/py app.py
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+dist/
+build/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+venv/
+.venv/
+env/
+.pytest_cache/
+*.egg-info/
+
+# VS Code & IDEs
+.vscode/
+.idea/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

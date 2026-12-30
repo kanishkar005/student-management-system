@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Dashboard | Student Details Website</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="index.html" class="brand">Student Details</a>
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="index.html" class="nav-link">Register Student</a>
+          <a href="dashboard.html" class="nav-link active">Dashboard</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <section class="card dashboard-card">
+        <div class="dashboard-header">
+          <div>
+            <h1>Student Records Dashboard</h1>
+            <p class="subtitle">
+              Live student records fetched from the MySQL <code>students</code> table.
+            </p>
+          </div>
+          <div class="dashboard-actions">
+            <span id="recordCount" class="badge">0 Records</span>
+            <button type="button" id="refreshBtn" class="btn btn-secondary">
+              Refresh
+            </button>
+            <a href="index.html" class="btn btn-primary">+ Add Student</a>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Filter by name, register number, department, or email..."
+            aria-label="Filter student records"
+          />
+        </div>
+
+        <div
+          id="dashboardStatus"
+          class="status-message"
+          role="alert"
+          aria-live="polite"
+          hidden
+        ></div>
+
+        <div class="table-wrapper">
+          <table class="students-table" aria-label="Saved student records">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Student Name</th>
+                <th>Register Number</th>
+                <th>Department</th>
+                <th>Email</th>
+                <th>Phone Number</th>
+                <th>Registered On</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTableBody">
+              <tr>
+                <td colspan="7" class="empty-state">Loading student records...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>Student Details Website &bull; HTML, CSS, JavaScript, Node.js, Express &amp; MySQL</p>
+      </div>
+    </footer>
+
+    <script src="js/dashboard.js"></script>
+  </body>
+</html>
