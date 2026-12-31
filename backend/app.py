@@ -1,5 +1,6 @@
 import os
 import re
+from datetime import datetime
 from pathlib import Path
 from flask import Flask, jsonify, request
 from flask_cors import CORS
@@ -26,6 +27,58 @@ CORS(app, resources={r"/api/*": {"origins": ALLOWED_ORIGINS}})
 
 PYTHON_PORT = int(os.getenv("PYTHON_PORT", "5001"))
 
+# Standard college departments and matching aliases already stored in MySQL
+DEPARTMENT_GROUPS = [
+    {
+        "code": "CSE",
+        "name": "CSE",
+        "full_name": "Computer Science & Engineering",
+        "aliases": ["CSE", "Computer Science", "Computer Science and Engineering"],
+    },
+    {
+        "code": "AI & DS",
+        "name": "AI & DS",
+        "full_name": "Artificial Intelligence & Data Science",
+        "aliases": ["AI & DS", "Artificial Intelligence", "Data Science", "AI&DS"],
+    },
+    {
+        "code": "IT",
+        "name": "IT",
+        "full_name": "Information Technology",
+        "aliases": ["IT", "Information Technology"],
+    },
+    {
+        "code": "ECE",
+        "name": "ECE",
+        "full_name": "Electronics & Communication",
+        "aliases": ["ECE", "Electronics", "Electronics and Communication"],
+    },
+    {
+        "code": "EEE",
+        "name": "EEE",
+        "full_name": "Electrical & Electronics",
+        "aliases": ["EEE", "Electrical", "Electrical Engineering"],
+    },
+    {
+        "code": "Civil Engineering",
+        "name": "Civil Engineering",
+        "full_name": "Civil Engineering",
+        "aliases": ["Civil Engineering", "Civil"],
+    },
+    {
+        "code": "Mechanical Engineering",
+        "name": "Mechanical Engineering",
+        "full_name": "Mechanical Engineering",
+        "aliases": ["Mechanical Engineering", "Mechanical"],
+    },
+    {
+        "code": "Architecture",
+        "name": "Architecture",
+        "full_name": "Architecture",
+        "aliases": ["Architecture", "B.Arch"],
+    },
+]
+
 
 def get_db_connection():
     """Open a connection to the local XAMPP MySQL database using .env settings."""
@@ -36,6 +89,25 @@ def get_db_connection():
         password=os.getenv("DB_PASSWORD", ""),
         database=os.getenv("DB_NAME", "student_db"),
     )
+
+
+def get_department_aliases(dept_name):
+    """Return all MySQL department strings that belong to a standard department."""
+    if not dept_name:
+        return []
+    target = dept_name.strip().lower()
+    for group in DEPARTMENT_GROUPS:
+        if group["name"].lower() == target or any(
+            a.lower() == target for a in group["aliases"]
+        ):
+            return group["aliases"]
+    return [dept_name.strip()]
+
+
+def get_existing_tables(cursor):
+    """Inspect which tables currently exist in student_db."""
+    cursor.execute("SHOW TABLES")
+    return {row[0] for row in cursor.fetchall()}
 
 
 def validate_student_payload(payload):
@@ -160,23 +232,183 @@ def health_check():
             connection.close()
 
 
-@app.get("/api/students")
-def get_students():
-    """Fetch all saved student records from the existing `students` table."""
+@app.get("/api/dashboard/stats")
+def get_dashboard_stats():
+    """Return real dashboard statistics computed from student_db."""
     connection = None
     cursor = None
     try:
         connection = get_db_connection()
         cursor = connection.cursor(dictionary=True)
 
-        # Uses the exact existing columns from py app.py
+        # Inspect existing tables in student_db
+        raw_cursor = connection.cursor()
+        existing_tables = get_existing_tables(raw_cursor)
+        raw_cursor.close()
+
+        cursor.execute("SELECT COUNT(*) AS total FROM students")
+        total_students = cursor.fetchone()["total"]
+
+        cursor.execute(
+            """
+            SELECT department, COUNT(*) AS count
+            FROM students
+            GROUP BY department
+            ORDER BY count DESC, department ASC
+            """
+        )
+        raw_dept_rows = cursor.fetchall()
+
         cursor.execute(
             """
             SELECT id, name, register_number, department, email, phone
             FROM students
             ORDER BY id DESC
+            LIMIT 5
             """
         )
+        recent_students = cursor.fetchall()
+
+        now_year = datetime.now().year
+        active_academic_year = f"{now_year}-{str(now_year + 1)[-2:]}"
+
+        return (
+            jsonify(
+                {
+                    "success": True,
+                    "stats": {
+                        "total_students": total_students,
+                        "total_departments": len(raw_dept_rows),
+                        "todays_attendance": None,
+                        "pending_leave_requests": None,
+                        "pending_od_requests": None,
+                        "active_academic_year": active_academic_year,
+                    },
+                    "available_tables": sorted(list(existing_tables)),
+                    "raw_departments": raw_dept_rows,
+                    "recent_students": recent_students,
+                }
+            ),
+            200,
+        )
+
+    except Error as e:
+        print("Database error (GET /api/dashboard/stats):", e)
+        status_code, message = format_mysql_error(e)
+        return jsonify({"success": False, "message": message}), status_code
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if connection is not None and connection.is_connected():
+            connection.close()
+
+
+@app.get("/api/departments")
+def get_departments():
+    """Return the 8 standard college departments with real student counts from MySQL."""
+    connection = None
+    cursor = None
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+
+        cursor.execute(
+            """
+            SELECT department, COUNT(*) AS count
+            FROM students
+            GROUP BY department
+            """
+        )
+        db_counts = {
+            (row["department"] or "").strip().lower(): row["count"]
+            for row in cursor.fetchall()
+        }
+
+        departments = []
+        matched_keys = set()
+
+        for group in DEPARTMENT_GROUPS:
+            total = 0
+            for alias in group["aliases"]:
+                key = alias.lower()
+                if key in db_counts:
+                    total += db_counts[key]
+                    matched_keys.add(key)
+            departments.append(
+                {
+                    "code": group["code"],
+                    "name": group["name"],
+                    "full_name": group["full_name"],
+                    "student_count": total,
+                }
+            )
+
+        # Include any unexpected department names already in MySQL so no record is hidden
+        for key, count in db_counts.items():
+            if key and key not in matched_keys:
+                departments.append(
+                    {
+                        "code": key.title(),
+                        "name": key.title(),
+                        "full_name": key.title(),
+                        "student_count": count,
+                    }
+                )
+
+        return (
+            jsonify(
+                {
+                    "success": True,
+                    "count": len(departments),
+                    "departments": departments,
+                }
+            ),
+            200,
+        )
+
+    except Error as e:
+        print("Database error (GET /api/departments):", e)
+        status_code, message = format_mysql_error(e)
+        return jsonify({"success": False, "message": message}), status_code
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if connection is not None and connection.is_connected():
+            connection.close()
+
+
+@app.get("/api/students")
+def get_students():
+    """Fetch saved student records from `students`, optionally filtered by department."""
+    department_filter = (request.args.get("department") or "").strip()
+    connection = None
+    cursor = None
+
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+
+        if department_filter:
+            aliases = get_department_aliases(department_filter)
+            placeholders = ", ".join(["%s"] * len(aliases))
+            query = f"""
+                SELECT id, name, register_number, department, email, phone
+                FROM students
+                WHERE LOWER(TRIM(department)) IN ({placeholders})
+                ORDER BY id DESC
+            """
+            cursor.execute(query, tuple(a.lower() for a in aliases))
+        else:
+            cursor.execute(
+                """
+                SELECT id, name, register_number, department, email, phone
+                FROM students
+                ORDER BY id DESC
+                """
+            )
+
         records = cursor.fetchall()
 
         return (
@@ -184,6 +416,7 @@ def get_students():
                 {
                     "success": True,
                     "count": len(records),
+                    "department": department_filter or None,
                     "students": records,
                 }
             ),
@@ -192,6 +425,69 @@ def get_students():
 
     except Error as e:
         print("Database error (GET /api/students):", e)
+        status_code, message = format_mysql_error(e)
+        return jsonify({"success": False, "message": message}), status_code
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if connection is not None and connection.is_connected():
+            connection.close()
+
+
+@app.get("/api/students/<int:student_id>")
+def get_student_profile(student_id):
+    """Fetch an individual student's profile from MySQL by ID."""
+    connection = None
+    cursor = None
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+
+        cursor.execute(
+            """
+            SELECT id, name, register_number, department, email, phone
+            FROM students
+            WHERE id = %s
+            """,
+            (student_id,),
+        )
+        student = cursor.fetchone()
+
+        if not student:
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "message": f"Student with ID {student_id} was not found.",
+                    }
+                ),
+                404,
+            )
+
+        return (
+            jsonify(
+                {
+                    "success": True,
+                    "student": student,
+                    "modules": {
+                        "attendance": None,
+                        "leave_od": None,
+                        "marks": None,
+                        "subjects": None,
+                        "activities": None,
+                        "clubs": None,
+                        "sports": None,
+                        "placements": None,
+                        "academic_history": None,
+                    },
+                }
+            ),
+            200,
+        )
+
+    except Error as e:
+        print("Database error (GET /api/students/<id>):", e)
         status_code, message = format_mysql_error(e)
         return jsonify({"success": False, "message": message}), status_code
 

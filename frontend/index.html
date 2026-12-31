@@ -3,126 +3,217 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Student Registration | Student Details Website</title>
+    <title>Student Registration | College Student Management System</title>
     <link rel="stylesheet" href="css/styles.css" />
   </head>
   <body>
-    <header class="site-header">
-      <div class="container header-inner">
-        <a href="index.html" class="brand">Student Details</a>
-        <nav class="nav-links" aria-label="Main navigation">
-          <a href="index.html" class="nav-link active">Register Student</a>
-          <a href="dashboard.html" class="nav-link">Dashboard</a>
+    <div class="app-shell">
+      <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+      <aside id="sidebar" class="sidebar" aria-label="Sidebar navigation">
+        <a href="dashboard.html#dashboard" class="sidebar-brand">
+          <span class="brand-icon">CS</span>
+          <div>
+            <div class="brand-title">College Portal</div>
+            <div class="brand-subtitle">Student Management</div>
+          </div>
+        </a>
+
+        <nav class="sidebar-nav">
+          <div class="nav-section-label">Overview</div>
+          <a href="dashboard.html#dashboard" class="sidebar-link">
+            <span class="nav-icon">&#128202;</span> Dashboard
+          </a>
+          <a href="index.html" class="sidebar-link active">
+            <span class="nav-icon">&#10133;</span> Student Registration
+          </a>
+          <a href="dashboard.html#students" class="sidebar-link">
+            <span class="nav-icon">&#127891;</span> All Students
+          </a>
+          <a href="dashboard.html#departments" class="sidebar-link">
+            <span class="nav-icon">&#127979;</span> Departments
+          </a>
+
+          <div class="nav-section-label">Academics</div>
+          <a href="dashboard.html#attendance" class="sidebar-link">
+            <span class="nav-icon">&#128197;</span> Attendance
+          </a>
+          <a href="dashboard.html#leave" class="sidebar-link">
+            <span class="nav-icon">&#128221;</span> Leave Management
+          </a>
+          <a href="dashboard.html#od" class="sidebar-link">
+            <span class="nav-icon">&#128196;</span> On-Duty (OD)
+          </a>
+          <a href="dashboard.html#marks" class="sidebar-link">
+            <span class="nav-icon">&#128200;</span> Academic Marks
+          </a>
+
+          <div class="nav-section-label">Campus &amp; Career</div>
+          <a href="dashboard.html#activities" class="sidebar-link">
+            <span class="nav-icon">&#127941;</span> Activities &amp; NCC/NSS
+          </a>
+          <a href="dashboard.html#sports" class="sidebar-link">
+            <span class="nav-icon">&#127942;</span> Sports &amp; Achievements
+          </a>
+          <a href="dashboard.html#placements" class="sidebar-link">
+            <span class="nav-icon">&#128188;</span> Internships &amp; Placements
+          </a>
+
+          <div class="nav-section-label">System</div>
+          <a href="dashboard.html#reports" class="sidebar-link">
+            <span class="nav-icon">&#128209;</span> Reports
+          </a>
+          <a href="dashboard.html#settings" class="sidebar-link">
+            <span class="nav-icon">&#9881;&#65039;</span> Settings
+          </a>
         </nav>
-      </div>
-    </header>
 
-    <main class="container main-content">
-      <section class="card form-card">
-        <div class="card-header">
-          <h1>Student Registration Form</h1>
-          <p class="subtitle">
-            Enter student details below. Records are validated and saved directly
-            to the MySQL database.
-          </p>
+        <div class="sidebar-footer">
+          <span class="db-pill">MySQL: student_db</span>
         </div>
+      </aside>
 
-        <div
-          id="statusMessage"
-          class="status-message"
-          role="alert"
-          aria-live="polite"
-          hidden
-        ></div>
-
-        <form id="studentForm" novalidate>
-          <div class="form-group">
-            <label for="studentName">Student Name <span class="required">*</span></label>
-            <input
-              type="text"
-              id="studentName"
-              name="studentName"
-              placeholder="e.g., Priya Sharma"
-              maxlength="100"
-              required
-            />
-            <small class="error-text" id="studentNameError"></small>
-          </div>
-
-          <div class="form-group">
-            <label for="registerNumber">Register Number <span class="required">*</span></label>
-            <input
-              type="text"
-              id="registerNumber"
-              name="registerNumber"
-              placeholder="e.g., CS2026-001"
-              maxlength="50"
-              required
-            />
-            <small class="error-text" id="registerNumberError"></small>
-          </div>
-
-          <div class="form-group">
-            <label for="department">Department <span class="required">*</span></label>
-            <select id="department" name="department" required>
-              <option value="">-- Select Department --</option>
-              <option value="Computer Science">Computer Science</option>
-              <option value="Information Technology">Information Technology</option>
-              <option value="Electronics and Communication">
-                Electronics and Communication
-              </option>
-              <option value="Electrical Engineering">Electrical Engineering</option>
-              <option value="Mechanical Engineering">Mechanical Engineering</option>
-              <option value="Civil Engineering">Civil Engineering</option>
-              <option value="Data Science">Data Science</option>
-              <option value="Business Administration">Business Administration</option>
-            </select>
-            <small class="error-text" id="departmentError"></small>
-          </div>
-
-          <div class="form-group">
-            <label for="email">Email <span class="required">*</span></label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              placeholder="e.g., priya.sharma@example.com"
-              maxlength="150"
-              required
-            />
-            <small class="error-text" id="emailError"></small>
-          </div>
-
-          <div class="form-group">
-            <label for="phoneNumber">Phone Number <span class="required">*</span></label>
-            <input
-              type="tel"
-              id="phoneNumber"
-              name="phoneNumber"
-              placeholder="e.g., 9876543210"
-              maxlength="20"
-              required
-            />
-            <small class="error-text" id="phoneNumberError"></small>
-          </div>
-
-          <div class="form-actions">
-            <button type="submit" id="submitBtn" class="btn btn-primary">
-              Register Student
+      <div class="main-wrapper">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              type="button"
+              id="menuToggle"
+              class="menu-toggle"
+              aria-label="Toggle navigation menu"
+            >
+              &#9776;
             </button>
-            <button type="reset" id="resetBtn" class="btn btn-secondary">
-              Clear Form
-            </button>
+            <div>
+              <h1 class="page-title">Student Registration</h1>
+              <p class="page-subtitle">
+                Add a new student and assign them to a college department
+              </p>
+            </div>
           </div>
-        </form>
-      </section>
-    </main>
+          <div class="topbar-actions">
+            <a href="dashboard.html#students" class="btn btn-secondary">
+              View All Students
+            </a>
+          </div>
+        </header>
 
-    <footer class="site-footer">
-      <div class="container">
-        <p>Student Details Website &bull; HTML, CSS, JavaScript, Node.js, Express &amp; MySQL</p>
+        <main class="main-content">
+          <section class="card form-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">New Student Details</h2>
+                <p class="card-desc">
+                  All fields marked with <span class="required">*</span> are
+                  saved directly to MySQL (<code>student_db.students</code>).
+                </p>
+              </div>
+            </div>
+
+            <div
+              id="statusMessage"
+              class="status-message"
+              role="alert"
+              aria-live="polite"
+              hidden
+            ></div>
+
+            <form id="studentForm" novalidate>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="studentName"
+                    >Student Name <span class="required">*</span></label
+                  >
+                  <input
+                    type="text"
+                    id="studentName"
+                    name="studentName"
+                    placeholder="e.g., Priya Sharma"
+                    maxlength="100"
+                    required
+                  />
+                  <small class="error-text" id="studentNameError"></small>
+                </div>
+
+                <div class="form-group">
+                  <label for="registerNumber"
+                    >Register Number <span class="required">*</span></label
+                  >
+                  <input
+                    type="text"
+                    id="registerNumber"
+                    name="registerNumber"
+                    placeholder="e.g., CS2026-001"
+                    maxlength="30"
+                    required
+                  />
+                  <small class="error-text" id="registerNumberError"></small>
+                </div>
+
+                <div class="form-group full">
+                  <label for="department"
+                    >Department <span class="required">*</span></label
+                  >
+                  <select id="department" name="department" required>
+                    <option value="">-- Select Department --</option>
+                    <option value="CSE">CSE (Computer Science &amp; Engineering)</option>
+                    <option value="AI & DS">AI &amp; DS (Artificial Intelligence &amp; Data Science)</option>
+                    <option value="IT">IT (Information Technology)</option>
+                    <option value="ECE">ECE (Electronics &amp; Communication)</option>
+                    <option value="EEE">EEE (Electrical &amp; Electronics)</option>
+                    <option value="Civil Engineering">Civil Engineering</option>
+                    <option value="Mechanical Engineering">Mechanical Engineering</option>
+                    <option value="Architecture">Architecture</option>
+                  </select>
+                  <small class="error-text" id="departmentError"></small>
+                </div>
+
+                <div class="form-group">
+                  <label for="email">Email <span class="required">*</span></label>
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="e.g., priya.sharma@example.com"
+                    maxlength="100"
+                    required
+                  />
+                  <small class="error-text" id="emailError"></small>
+                </div>
+
+                <div class="form-group">
+                  <label for="phoneNumber"
+                    >Phone Number <span class="required">*</span></label
+                  >
+                  <input
+                    type="tel"
+                    id="phoneNumber"
+                    name="phoneNumber"
+                    placeholder="e.g., 9876543210"
+                    maxlength="15"
+                    required
+                  />
+                  <small class="error-text" id="phoneNumberError"></small>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" id="submitBtn" class="btn btn-primary">
+                  Register Student
+                </button>
+                <button type="reset" id="resetBtn" class="btn btn-secondary">
+                  Clear Form
+                </button>
+              </div>
+            </form>
+          </section>
+        </main>
+
+        <footer class="site-footer">
+          College Student Management System &bull; Connected to Flask &amp; MySQL
+        </footer>
       </div>
-    </footer>
+    </div>
 
     <script src="js/register.js"></script>
   </body>

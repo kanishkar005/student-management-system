@@ -3,84 +3,125 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Student Dashboard | Student Details Website</title>
+    <title>Dashboard | College Student Management System</title>
     <link rel="stylesheet" href="css/styles.css" />
   </head>
   <body>
-    <header class="site-header">
-      <div class="container header-inner">
-        <a href="index.html" class="brand">Student Details</a>
-        <nav class="nav-links" aria-label="Main navigation">
-          <a href="index.html" class="nav-link">Register Student</a>
-          <a href="dashboard.html" class="nav-link active">Dashboard</a>
-        </nav>
-      </div>
-    </header>
+    <div class="app-shell">
+      <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
 
-    <main class="container main-content">
-      <section class="card dashboard-card">
-        <div class="dashboard-header">
+      <aside id="sidebar" class="sidebar" aria-label="Sidebar navigation">
+        <a href="#dashboard" class="sidebar-brand" data-section="dashboard">
+          <span class="brand-icon">CS</span>
           <div>
-            <h1>Student Records Dashboard</h1>
-            <p class="subtitle">
-              Live student records fetched from the MySQL <code>students</code> table.
-            </p>
+            <div class="brand-title">College Portal</div>
+            <div class="brand-subtitle">Student Management</div>
           </div>
-          <div class="dashboard-actions">
-            <span id="recordCount" class="badge">0 Records</span>
-            <button type="button" id="refreshBtn" class="btn btn-secondary">
-              Refresh
+        </a>
+
+        <nav class="sidebar-nav">
+          <div class="nav-section-label">Overview</div>
+          <button type="button" class="sidebar-link active" data-section="dashboard">
+            <span class="nav-icon">&#128202;</span> Dashboard
+          </button>
+          <a href="index.html" class="sidebar-link">
+            <span class="nav-icon">&#10133;</span> Student Registration
+          </a>
+          <button type="button" class="sidebar-link" data-section="students">
+            <span class="nav-icon">&#127891;</span> All Students
+          </button>
+          <button type="button" class="sidebar-link" data-section="departments">
+            <span class="nav-icon">&#127979;</span> Departments
+          </button>
+
+          <div class="nav-section-label">Academics</div>
+          <button type="button" class="sidebar-link" data-section="attendance">
+            <span class="nav-icon">&#128197;</span> Attendance
+          </button>
+          <button type="button" class="sidebar-link" data-section="leave">
+            <span class="nav-icon">&#128221;</span> Leave Management
+          </button>
+          <button type="button" class="sidebar-link" data-section="od">
+            <span class="nav-icon">&#128196;</span> On-Duty (OD)
+          </button>
+          <button type="button" class="sidebar-link" data-section="marks">
+            <span class="nav-icon">&#128200;</span> Academic Marks
+          </button>
+
+          <div class="nav-section-label">Campus &amp; Career</div>
+          <button type="button" class="sidebar-link" data-section="activities">
+            <span class="nav-icon">&#127941;</span> Activities &amp; NCC/NSS
+          </button>
+          <button type="button" class="sidebar-link" data-section="sports">
+            <span class="nav-icon">&#127942;</span> Sports &amp; Achievements
+          </button>
+          <button type="button" class="sidebar-link" data-section="placements">
+            <span class="nav-icon">&#128188;</span> Internships &amp; Placements
+          </button>
+
+          <div class="nav-section-label">System</div>
+          <button type="button" class="sidebar-link" data-section="reports">
+            <span class="nav-icon">&#128209;</span> Reports
+          </button>
+          <button type="button" class="sidebar-link" data-section="settings">
+            <span class="nav-icon">&#9881;&#65039;</span> Settings
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <span id="dbStatusBadge" class="db-pill">Checking MySQL...</span>
+        </div>
+      </aside>
+
+      <div class="main-wrapper">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              type="button"
+              id="menuToggle"
+              class="menu-toggle"
+              aria-label="Toggle navigation menu"
+            >
+              &#9776;
             </button>
-            <a href="index.html" class="btn btn-primary">+ Add Student</a>
+            <div>
+              <h1 id="pageTitle" class="page-title">Dashboard</h1>
+              <p id="pageSubtitle" class="page-subtitle">
+                Live overview from your MySQL student database
+              </p>
+            </div>
           </div>
-        </div>
 
-        <div class="toolbar">
-          <input
-            type="search"
-            id="searchInput"
-            class="search-input"
-            placeholder="Filter by name, register number, department, or email..."
-            aria-label="Filter student records"
-          />
-        </div>
+          <div class="topbar-actions">
+            <button type="button" id="refreshBtn" class="btn btn-secondary">
+              Refresh Data
+            </button>
+            <a href="index.html" class="btn btn-primary">+ Register Student</a>
+          </div>
+        </header>
 
-        <div
-          id="dashboardStatus"
-          class="status-message"
-          role="alert"
-          aria-live="polite"
-          hidden
-        ></div>
+        <main class="main-content">
+          <div
+            id="dashboardStatus"
+            class="status-message"
+            role="alert"
+            aria-live="polite"
+            hidden
+          ></div>
 
-        <div class="table-wrapper">
-          <table class="students-table" aria-label="Saved student records">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Student Name</th>
-                <th>Register Number</th>
-                <th>Department</th>
-                <th>Email</th>
-                <th>Phone Number</th>
-                <th>Registered On</th>
-              </tr>
-            </thead>
-            <tbody id="studentsTableBody">
-              <tr>
-                <td colspan="7" class="empty-state">Loading student records...</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </main>
+          <!-- Dynamic Section Container -->
+          <div id="viewContainer">
+            <section class="card">
+              <p class="empty-state">Loading student records from MySQL...</p>
+            </section>
+          </div>
+        </main>
 
-    <footer class="site-footer">
-      <div class="container">
-        <p>Student Details Website &bull; HTML, CSS, JavaScript, Node.js, Express &amp; MySQL</p>
+        <footer class="site-footer">
+          College Student Management System &bull; Connected to Flask &amp; MySQL
+        </footer>
       </div>
-    </footer>
+    </div>
 
     <script src="js/dashboard.js"></script>
   </body>

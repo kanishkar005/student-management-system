@@ -2,6 +2,20 @@ const form = document.getElementById("studentForm");
 const submitBtn = document.getElementById("submitBtn");
 const resetBtn = document.getElementById("resetBtn");
 const statusMessage = document.getElementById("statusMessage");
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+
+if (menuToggle && sidebar && sidebarBackdrop) {
+  menuToggle.addEventListener("click", () => {
+    sidebar.classList.toggle("open");
+    sidebarBackdrop.classList.toggle("open");
+  });
+  sidebarBackdrop.addEventListener("click", () => {
+    sidebar.classList.remove("open");
+    sidebarBackdrop.classList.remove("open");
+  });
+}
 
 const fields = {
   studentName: {
@@ -26,8 +40,24 @@ const fields = {
   },
 };
 
-function showStatus(message, type) {
-  statusMessage.textContent = message;
+function showStatus(message, type, departmentLink = "") {
+  statusMessage.innerHTML = "";
+  const textSpan = document.createElement("span");
+  textSpan.textContent = message;
+  statusMessage.appendChild(textSpan);
+
+  if (departmentLink) {
+    const spacer = document.createTextNode(" ");
+    const link = document.createElement("a");
+    link.href = departmentLink;
+    link.textContent = "View in Department Dashboard →";
+    link.style.fontWeight = "600";
+    link.style.color = "inherit";
+    link.style.textDecoration = "underline";
+    statusMessage.appendChild(spacer);
+    statusMessage.appendChild(link);
+  }
+
   statusMessage.className = `status-message ${type}`;
   statusMessage.hidden = false;
 }
@@ -82,6 +112,12 @@ function validateForm() {
       "Use only letters, numbers, and hyphens (e.g., CS2026-001)."
     );
     isValid = false;
+  } else if (values.registerNumber.length > 30) {
+    setFieldError(
+      "registerNumber",
+      "Register Number must be 30 characters or fewer."
+    );
+    isValid = false;
   }
 
   if (!values.department) {
@@ -102,10 +138,10 @@ function validateForm() {
   if (!values.phoneNumber) {
     setFieldError("phoneNumber", "Phone Number is required.");
     isValid = false;
-  } else if (!/^\d{7,15}$/.test(digitsOnly)) {
+  } else if (!/^\d{7,15}$/.test(digitsOnly) || values.phoneNumber.length > 15) {
     setFieldError(
       "phoneNumber",
-      "Please enter a valid phone number (7 to 15 digits)."
+      "Please enter a valid phone number (7 to 15 digits, max 15 chars)."
     );
     isValid = false;
   }
@@ -113,7 +149,6 @@ function validateForm() {
   return { isValid, values };
 }
 
-// Clear a field's error as the user edits it
 Object.keys(fields).forEach((name) => {
   fields[name].input.addEventListener("input", () => {
     setFieldError(name, "");
@@ -162,16 +197,20 @@ form.addEventListener("submit", async (event) => {
       return;
     }
 
+    const deptHash = `dashboard.html#departments:${encodeURIComponent(
+      values.department
+    )}`;
     showStatus(
-      "Student registered successfully! You can view the record on the Dashboard.",
-      "success"
+      `Student "${values.studentName}" registered under ${values.department}.`,
+      "success",
+      deptHash
     );
     form.reset();
     clearAllErrors();
   } catch (error) {
     console.error("Form submission error:", error);
     showStatus(
-      "Unable to reach the backend server. Make sure the Node.js server is running.",
+      "Unable to reach the backend server. Make sure both Node.js and Python Flask are running.",
       "error"
     );
   } finally {
